@@ -203,16 +203,12 @@ fun HomeScreen(
                 MetricCard(
                     modifier = Modifier.weight(1f),
                     title = stringResource(R.string.metric_turbidity),
-                    value = turbidityVal?.let { "%.2f".format(it) } ?: "--",
-                    unit = "V",
-                    subtitle = if (turbidityVal != null && turbidityVal > 3.5f) {
-                        "అధిక మడ్డితనం (> 3.5V)"
-                    } else {
-                        "సెన్సార్ వోల్టేజ్ (Sensor V)"
-                    },
+                    value = turbidityVal?.let { "%.1f".format(it) } ?: "--",
+                    unit = "NTU",
+                    subtitle = "NTU లో కొలుస్తారు (Measured in NTU)",
                     icon = Icons.Default.Opacity,
                     backgroundColor = Color(0xFFEFF6FF),
-                    isWarning = turbidityVal != null && turbidityVal > 3.5f
+                    isWarning = false
                 )
 
                 MetricCard(

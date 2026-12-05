@@ -88,13 +88,13 @@ fun PondDetailsScreen(
                 unit = stringResource(R.string.unit_celsius)
             )
 
-            // Turbidity Sensor Voltage Trend Chart Card
+            // Turbidity (NTU) Trend Chart Card
             HistoryChartCard(
-                title = "మడ్డితనం వోల్టేజ్ ధోరణి (Turbidity Voltage Trend)",
-                subtitle = "సెన్సార్ వోల్టేజ్ (V) · > 3.5V హెచ్చరిక",
+                title = "మడ్డితనం ధోరణి (Turbidity Trend)",
+                subtitle = "NTU లో (Measured in NTU)",
                 points = uiState.historyPoints.map { it.turbidity ?: 0.0f },
                 lineColor = Color(0xFF2563EB),
-                unit = "V"
+                unit = "NTU"
             )
         }
     }
@@ -136,8 +136,8 @@ private fun ParametersOverview(readings: SensorReading?) {
             ParamMiniCard(
                 modifier = Modifier.weight(1f),
                 label = stringResource(R.string.metric_turbidity),
-                value = readings?.turbidity?.let { "%.2f".format(it) } ?: "--",
-                unit = "V",
+                value = readings?.turbidity?.let { "%.1f".format(it) } ?: "--",
+                unit = "NTU",
                 color = Color(0xFF2563EB)
             )
             ParamMiniCard(

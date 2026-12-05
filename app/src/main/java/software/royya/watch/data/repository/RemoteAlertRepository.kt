@@ -194,7 +194,8 @@ class RemoteAlertRepository @Inject constructor(
             )
         }
 
-        if (turbidityValue != null && turbidityValue > 3.5f && connectivity == Connectivity.ONLINE) {
+        // High-turbidity warning removed (turbidity is now NTU; the owner asked to drop this alert)
+        if (false && turbidityValue != null && connectivity == Connectivity.ONLINE) {
             val id = "telemetry_turbidity_high"
             list.add(
                 Alert(
