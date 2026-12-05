@@ -563,31 +563,37 @@ private fun AeratorStatusCard(
                     color = Color.White.copy(alpha = 0.7f)
                 )
             } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                // Label on its own line, then a full-width button: easy to read and easy to hit
+                Text(
+                    text = "మాన్యువల్ నియంత్రణ (Manual Override)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.8f)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = onToggleRelay,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isRunning) Color(0xFFEF4444) else RoyyaAccentLime,
+                        contentColor = if (isRunning) Color.White else RoyyaPrimaryDark
+                    ),
+                    shape = RoundedCornerShape(16.dp)
                 ) {
-                    Text(
-                        text = "మాన్యువల్ నియంత్రణ (Manual Override)",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.8f)
+                    Icon(
+                        imageVector = Icons.Default.Power,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
                     )
-                    Button(
-                        onClick = onToggleRelay,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isRunning) Color(0xFFEF4444) else RoyyaAccentLime,
-                            contentColor = if (isRunning) Color.White else RoyyaPrimaryDark
-                        ),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Text(
-                            text = if (isRunning) stringResource(R.string.aerator_turn_off)
-                            else stringResource(R.string.aerator_turn_on),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (isRunning) stringResource(R.string.aerator_turn_off)
+                        else stringResource(R.string.aerator_turn_on),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
                 }
             }
         }
