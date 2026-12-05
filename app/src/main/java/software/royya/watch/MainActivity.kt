@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         emergencyCallLauncher.startMonitoring()
+        software.royya.watch.notifications.MonitorService.start(this)
         requestRequiredPermissions()
 
         setContent {

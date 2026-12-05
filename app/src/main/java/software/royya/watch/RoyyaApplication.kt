@@ -21,5 +21,7 @@ class RoyyaApplication : Application() {
         software.royya.watch.core.network.BackendUrl.init(this)
         notificationChannelManager.createNotificationChannels()
         emergencyCallLauncher.startMonitoring()
+        // Keep the process alive in the background so alert calls always arrive
+        software.royya.watch.notifications.MonitorService.start(this)
     }
 }
