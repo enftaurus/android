@@ -24,6 +24,7 @@ import software.royya.watch.audio.player.PlaybackState
 import software.royya.watch.data.remote.RoyyaApiService
 import software.royya.watch.data.remote.dto.KeypadRequestDto
 import software.royya.watch.data.remote.dto.KeypadResponseDto
+import software.royya.watch.data.remote.dto.SystemDataDto
 import software.royya.watch.data.repository.RemotePondRepository
 import software.royya.watch.domain.repository.AlertRepository
 
@@ -45,6 +46,16 @@ class EmergencyCallViewModelTest {
     @Test
     fun initializeAlert_startsRinging_andDoesNotSpeakUntilAnswered() = runTest {
         val api = mockk<RoyyaApiService>()
+        // System already switched the aerator ON in AUTO -> call asks "keep it on?"
+        coEvery { api.getSystemData() } returns Response.success(
+            SystemDataDto(
+                temperature = 28f,
+                turbidity = 300f,
+                dissolvedOxygen = 3.6f,
+                mode = "AUTO",
+                aeratorState = "ON"
+            )
+        )
         val audioPlayer = mockk<AudioPlayerManager>(relaxed = true)
         every { audioPlayer.playbackState } returns MutableStateFlow(PlaybackState.Idle)
         val ringer = mockk<EmergencyCallRinger>(relaxed = true)
@@ -66,8 +77,10 @@ class EmergencyCallViewModelTest {
         verify(exactly = 0) { audioPlayer.play(any(), any()) }
 
         vm.answerCall()
+        testScheduler.runCurrent()   // let the mode lookup finish; the voice starts right after
 
         assertEquals(CallStage.ANSWERED, vm.uiState.value.callStage)
+        assertEquals(CallMode.AUTO, vm.uiState.value.callMode)
         verify(exactly = 1) { ringer.stopRinging() }
         verify(exactly = 1) { audioPlayer.play(match { it.endsWith("/api/voice/alert") }, true) }
     }
@@ -101,6 +114,10 @@ class EmergencyCallViewModelTest {
         verify(atLeast = 1) { audioPlayer.stop() }
         coVerify(exactly = 1) { api.keypadInput(KeypadRequestDto("1")) }
         coVerify(exactly = 1) { alertRepo.acknowledgeAlert("alert_1") }
+        // Mode lookup unavailable -> MANUAL wording; confirmation voice plays before hanging up
+        assertEquals(CallMode.MANUAL, vm.uiState.value.callMode)
+        verify(atLeast = 1) { audioPlayer.play(match { it.endsWith("/api/voice/confirm") }, true) }
+        assertEquals(true, vm.uiState.value.resultAeratorOn)
         assertTrue(vm.uiState.value.shouldDismiss)
     }
 }

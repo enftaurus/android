@@ -27,7 +27,10 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             buildConfigField("String", "DATA_SOURCE", "\"REMOTE\"")
-            buildConfigField("String", "BACKEND_BASE_URL", "\"http://192.168.1.10:8000\"")
+            // Default: phone on USB with `adb reverse tcp:8000 tcp:8000`.
+            // Over Wi-Fi: ./gradlew installDevDebug -ProyyaBackendUrl=http://<laptop-ip>:8000
+            val backendUrl = (project.findProperty("royyaBackendUrl") as String?) ?: "http://127.0.0.1:8000"
+            buildConfigField("String", "BACKEND_BASE_URL", "\"$backendUrl\"")
             buildConfigField("Boolean", "DEBUG_MENU_ENABLED", "false")
             buildConfigField("Boolean", "ALLOW_SIMULATION", "false")
         }
