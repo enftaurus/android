@@ -61,7 +61,7 @@ fun PondDetailsScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Metrics Summary Grid (All parameters: DO, Temp, Turbidity, pH, TDS)
+            // Metrics Summary Grid (the parameters this system measures: DO, Temp, Turbidity)
             ParametersOverview(uiState.readings)
 
             // Time Range Filter Selector (1h, 6h, 24h, 7d)
@@ -139,20 +139,6 @@ private fun ParametersOverview(readings: SensorReading?) {
                 value = readings?.turbidity?.let { "%.1f".format(it) } ?: "--",
                 unit = "NTU",
                 color = Color(0xFF2563EB)
-            )
-            ParamMiniCard(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.metric_ph),
-                value = readings?.ph?.let { "%.1f".format(it) } ?: "--",
-                unit = "pH",
-                color = Color(0xFF7C3AED)
-            )
-            ParamMiniCard(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.metric_tds),
-                value = readings?.tds?.let { "%.0f".format(it) } ?: "--",
-                unit = "ppm",
-                color = Color(0xFF0D9488)
             )
         }
     }
