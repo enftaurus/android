@@ -89,7 +89,7 @@ class RemoteAlertRepository @Inject constructor(
     }
 
     private fun ActiveAlertDto.toDomainAlert(): Alert {
-        val baseUrl = BuildConfig.BACKEND_BASE_URL.trimEnd('/')
+        val baseUrl = software.royya.watch.core.network.BackendUrl.current.trimEnd('/')
         val resolvedAudioUrl = when {
             audioUrl.isNullOrBlank() -> "$baseUrl/api/voice/alert"
             audioUrl.startsWith("/") -> "$baseUrl$audioUrl"
@@ -130,7 +130,7 @@ class RemoteAlertRepository @Inject constructor(
         turbidityValue: Float?
     ): List<Alert> {
         val now = isoFormat.format(Date())
-        val baseUrl = BuildConfig.BACKEND_BASE_URL.trimEnd('/')
+        val baseUrl = software.royya.watch.core.network.BackendUrl.current.trimEnd('/')
         val list = mutableListOf<Alert>()
 
         if (connectivity == Connectivity.OFFLINE) {
@@ -143,7 +143,7 @@ class RemoteAlertRepository @Inject constructor(
                     severity = AlertSeverity.CRITICAL,
                     type = AlertType.DEVICE_OFFLINE,
                     title = "బ్యాకెండ్ కనెక్షన్ విఫలమైంది (Backend Offline)",
-                    message = "FastAPI సర్వర్‌ను సంప్రదించలేకపోతున్నాము (${BuildConfig.BACKEND_BASE_URL}). సెన్సార్ డేటా అందుబాటులో లేదు.",
+                    message = "FastAPI సర్వర్‌ను సంప్రదించలేకపోతున్నాము (${software.royya.watch.core.network.BackendUrl.current}). సెన్సార్ డేటా అందుబాటులో లేదు.",
                     parameter = "Connectivity",
                     value = "Offline",
                     recommendation = "సర్వర్ మరియు ESP32 విద్యుత్ కనెక్టివిటీని తనిఖీ చేయండి.",

@@ -17,6 +17,8 @@ class RoyyaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Find the backend on the phone's hotspot / Wi-Fi (no USB tunnel needed)
+        software.royya.watch.core.network.BackendUrl.init(this)
         notificationChannelManager.createNotificationChannels()
         emergencyCallLauncher.startMonitoring()
     }

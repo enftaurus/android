@@ -14,6 +14,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import software.royya.watch.core.network.BackendUrl
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,7 +40,7 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
     val context = LocalContext.current
-    val sampleAudioUri = "${BuildConfig.BACKEND_BASE_URL.trimEnd('/')}/api/voice/alert"
+    val sampleAudioUri = "${software.royya.watch.core.network.BackendUrl.current.trimEnd('/')}/api/voice/alert"
 
     Scaffold(
         containerColor = RoyyaBackground
@@ -211,14 +218,84 @@ fun SettingsScreen(
                         color = RoyyaPrimary,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(
-                        text = "Backend Base URL: ${BuildConfig.BACKEND_BASE_URL}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = RoyyaTextSecondary
-                    )
                 }
             }
+
+            // Section: Server connection (works over the phone's hotspot, no USB needed)
+            SettingsCard(title = "సర్వర్ కనెక్షన్ (Server)") {
+                BackendServerSection()
+            }
         }
+    }
+}
+
+@Composable
+private fun BackendServerSection() {
+    val scope = rememberCoroutineScope()
+    var url by remember { mutableStateOf(BackendUrl.current) }
+    var input by remember { mutableStateOf(BackendUrl.current) }
+    var status by remember { mutableStateOf(BackendUrl.status) }
+    var busy by remember { mutableStateOf(false) }
+
+    // Keep in sync with background discovery
+    LaunchedEffect(Unit) {
+        while (true) {
+            url = BackendUrl.current
+            if (!busy) status = BackendUrl.status
+            kotlinx.coroutines.delay(1500)
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(text = url, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = RoyyaPrimaryDark)
+        Text(
+            text = when (status) {
+                "found" -> "✓ కనెక్ట్ అయింది (Connected)"
+                "searching" -> "వెతుకుతోంది… (Searching the hotspot network)"
+                "not_found" -> "✗ సర్వర్ దొరకలేదు — ల్యాప్‌టాప్ హాట్‌స్పాట్‌లో ఉందా? (Not found — is the laptop on the hotspot with dev.sh running?)"
+                else -> "—"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (status == "not_found") RoyyaCritical else RoyyaTextSecondary
+        )
+        Button(
+            onClick = {
+                busy = true; status = "searching"
+                scope.launch {
+                    val found = BackendUrl.discover(force = true)
+                    url = BackendUrl.current; input = url
+                    status = if (found != null) "found" else "not_found"
+                    busy = false
+                }
+            },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Default.Search, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(if (busy) "వెతుకుతోంది…" else "సర్వర్‌ను వెతకండి (Find server)")
+        }
+        OutlinedTextField(
+            value = input,
+            onValueChange = { input = it },
+            label = { Text("Server address (e.g. 10.122.10.77:8000)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedButton(
+            onClick = {
+                busy = true
+                scope.launch {
+                    val candidate = input.trim().let { if (it.startsWith("http")) it else "http://$it" }
+                    val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { BackendUrl.isBackend(candidate) }
+                    if (ok) { BackendUrl.set(candidate); url = BackendUrl.current }
+                    status = if (ok) "found" else "not_found"
+                    busy = false
+                }
+            },
+            enabled = !busy && input.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("సేవ్ చేసి పరీక్షించండి (Save & test)") }
     }
 }
 

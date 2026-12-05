@@ -14,7 +14,7 @@ class RemoteAudioRepository @Inject constructor(
 ) : AudioRepository {
 
     override suspend fun getAudioUri(alertId: String, remoteUrl: String?): Result<String> {
-        val baseUrl = BuildConfig.BACKEND_BASE_URL.trimEnd('/')
+        val baseUrl = software.royya.watch.core.network.BackendUrl.current.trimEnd('/')
         val resolved = when {
             remoteUrl.isNullOrBlank() -> "$baseUrl/api/voice/alert"
             remoteUrl.startsWith("/") -> "$baseUrl$remoteUrl"

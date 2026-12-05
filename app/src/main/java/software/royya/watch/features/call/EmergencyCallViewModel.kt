@@ -38,7 +38,7 @@ data class EmergencyCallUiState(
     val title: String = "అత్యవసర హెచ్చరిక: తక్కువ ఆక్సిజన్",
     val message: String = "మీ రొయ్యల చెరువులో ఆక్సిజన్ స్థాయి ప్రమాదకరంగా తగ్గిపోయింది.",
     val dissolvedOxygen: Float? = null,
-    val audioUrl: String = "${BuildConfig.BACKEND_BASE_URL.trimEnd('/')}/api/voice/alert",
+    val audioUrl: String = "${software.royya.watch.core.network.BackendUrl.current.trimEnd('/')}/api/voice/alert",
     val playbackState: PlaybackState = PlaybackState.Idle,
     val promptPlays: Int = 0,
     val waitingForKey: Boolean = false,
@@ -61,7 +61,7 @@ class EmergencyCallViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(EmergencyCallUiState())
     val uiState: StateFlow<EmergencyCallUiState> = _uiState.asStateFlow()
 
-    private val baseUrl = BuildConfig.BACKEND_BASE_URL.trimEnd('/')
+    private val baseUrl = software.royya.watch.core.network.BackendUrl.current.trimEnd('/')
     private var promptJob: Job? = null
 
     init {

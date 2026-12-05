@@ -32,7 +32,7 @@ fun OnboardingScreen(
     onOnboardingFinished: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val sampleAudioUri = "${BuildConfig.BACKEND_BASE_URL.trimEnd('/')}/api/voice/alert"
+    val sampleAudioUri = "${software.royya.watch.core.network.BackendUrl.current.trimEnd('/')}/api/voice/alert"
 
     Scaffold(
         containerColor = RoyyaBackground

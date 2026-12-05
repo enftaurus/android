@@ -34,6 +34,8 @@ object NetworkModule {
             .connectTimeout(5, TimeUnit.SECONDS)
             .readTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(5, TimeUnit.SECONDS)
+            // Every request goes to the currently discovered backend (hotspot IP can change)
+            .addInterceptor(software.royya.watch.core.network.BackendUrl.RewriteInterceptor())
 
         if (BuildConfig.DEBUG_MENU_ENABLED) {
             val logging = HttpLoggingInterceptor().apply {
